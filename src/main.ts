@@ -1,8 +1,30 @@
+import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
+import { Logger } from 'nestjs-pino';
+
+import { IConfig } from '@/shared/config/types';
+import { MainModule } from '@/main.module';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  await app.listen(process.env.PORT ?? 3000);
+  const app = await NestFactory.create(MainModule);
+
+  app.useLogger(app.get(Logger));
+  const logger = app.get(Logger);
+
+  const configService = app.get(ConfigService<IConfig, true>);
+
+  const appConfig = configService.get('app', { infer: true });
+
+  app.setGlobalPrefix(appConfig.globalPrefix);
+  app.enableCors();
+  app.enableShutdownHooks();
+
+  await app.listen(appConfig.port);
+
+  logger.log(`==========================================================`);
+  logger.log(
+    `Application is running on port ${appConfig.port}. Environment: ${appConfig.env}`,
+  );
+  logger.log(`==========================================================`);
 }
 bootstrap();
