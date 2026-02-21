@@ -1,110 +1,134 @@
-// @ts-nocheck
-import eslint from '@eslint/js';
-import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
-import globals from 'globals';
-import tseslint from 'typescript-eslint';
-import importPlugin from 'eslint-plugin-import';
+import eslintConfigPrettier from 'eslint-config-prettier';
+import tsEsLintPlugin from '@typescript-eslint/eslint-plugin';
+import tsParser from '@typescript-eslint/parser';
+import tsEslint from 'typescript-eslint';
 
-export default tseslint.config(
+const rules = tsEslint.configs.recommended
+  .map((config) => config.rules)
+  .filter((rules) => rules !== undefined)
+  .reduce((a, b) => ({ ...b, ...a }), {});
+
+const codeQualityRules = {
+  '@typescript-eslint/no-explicit-any': 'warn',
+  '@typescript-eslint/explicit-function-return-type': [
+    'warn',
+    {
+      allowExpressions: true,
+      allowTypedFunctionExpressions: true
+    }
+  ],
+  '@typescript-eslint/explicit-module-boundary-types': 'warn',
+  '@typescript-eslint/no-unused-vars': [
+    'warn',
+    {
+      args: 'all',
+      argsIgnorePattern: '^_',
+      caughtErrors: 'all',
+      caughtErrorsIgnorePattern: '^_',
+      destructuredArrayIgnorePattern: '^_',
+      varsIgnorePattern: '^_',
+      ignoreRestSiblings: true
+    }
+  ],
+  'prefer-const': 'error',
+  'no-var': 'error',
+  'no-console': 'warn',
+  eqeqeq: ['error', 'always', { null: 'ignore' }],
+  'no-multiple-empty-lines': ['error', { max: 1, maxEOF: 1 }],
+  curly: ['error', 'all']
+};
+
+const importOrderRules = {
+  'sort-imports': [
+    'error',
+    {
+      ignoreCase: false,
+      ignoreDeclarationSort: true,
+      ignoreMemberSort: false,
+      memberSyntaxSortOrder: ['none', 'all', 'multiple', 'single'],
+      allowSeparatedGroups: true
+    }
+  ]
+};
+
+export default [
+  eslintConfigPrettier,
   {
-    ignores: ['eslint.config.mjs', 'dist/**', 'node_modules/**'],
+    ignores: [
+      '.github/*',
+      '.husky/*',
+      'coverage/*',
+      'dist/*',
+      'docs/*',
+      'node_modules/*',
+      'src/metadata.ts',
+      'generated/*',
+      'logs/*',
+      'keys/*',
+      '.warmup/*',
+      '.nyc_output/*'
+    ]
   },
-  eslint.configs.recommended,
-  ...tseslint.configs.recommendedTypeChecked,
-  eslintPluginPrettierRecommended,
   {
-    plugins: {
-      import: importPlugin,
-    },
-    settings: {
-      'import/resolver': {
-        typescript: {
-          alwaysTryTypes: true,
-          project: './tsconfig.json',
-        },
-        node: true,
-        alias: {
-          map: [
-            ['~', './src'],
-            ['@', './src'],
-          ],
-          extensions: ['.js', '.jsx', '.ts', '.tsx'],
-        },
-      },
-      'import/extensions': ['.js', '.jsx', '.ts', '.tsx'],
-      'import/parsers': {
-        '@typescript-eslint/parser': ['.ts', '.tsx'],
-      },
-    },
-  },
-  {
+    name: 'ts/default',
+    files: ['src/**/*.ts'],
     languageOptions: {
-      globals: {
-        ...globals.node,
-        ...globals.jest,
-      },
-      ecmaVersion: 5,
+      ecmaVersion: 'latest',
       sourceType: 'module',
+      parser: tsParser,
       parserOptions: {
-        project: './tsconfig.json',
-        tsconfigRootDir: import.meta.dirname,
-      },
+        project: 'tsconfig.json',
+        tsconfigRootDir: import.meta.dirname
+      }
     },
+    linterOptions: {
+      noInlineConfig: true,
+      reportUnusedDisableDirectives: true
+    },
+    plugins: {
+      '@typescript-eslint': tsEsLintPlugin
+    },
+    rules: {
+      ...rules,
+      ...codeQualityRules,
+      ...importOrderRules
+    }
   },
   {
-    rules: {
-      '@typescript-eslint/no-explicit-any': 'off',
-      '@typescript-eslint/no-floating-promises': 'warn',
-      '@typescript-eslint/no-unsafe-argument': 'off',
-      '@typescript-eslint/no-unsafe-call': 'off',
-      '@typescript-eslint/no-unsafe-member-access': 'off',
-      '@typescript-eslint/no-unsafe-return': 'off',
-      '@typescript-eslint/no-unsafe-assignment': 'off',
-      '@typescript-eslint/no-redundant-type-constituents': 'off',
-      '@typescript-eslint/no-unnecessary-condition': 'off',
-      'no-useless-catch': 'off',
-
-      // Import rules
-      'import/order': [
-        'error',
-        {
-          groups: [
-            'builtin',
-            'external',
-            'internal',
-            'parent',
-            'sibling',
-            'index',
-          ],
-          pathGroups: [
-            {
-              pattern: '~/**',
-              group: 'internal',
-            },
-            {
-              pattern: '@/**',
-              group: 'internal',
-            },
-          ],
-          'newlines-between': 'always',
-          alphabetize: {
-            order: 'asc',
-            caseInsensitive: true,
-          },
-        },
-      ],
-      'import/no-unresolved': 'error',
-      'import/no-duplicates': 'error',
-      'import/extensions': [
-        'error',
-        'ignorePackages',
-        {
-          js: 'never',
-          jsx: 'never',
-          ts: 'never',
-          tsx: 'never',
-        },
-      ],
+    name: 'ts/test',
+    files: ['test/**/*.spec.ts'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      parser: tsParser,
+      parserOptions: {
+        project: 'tsconfig.json',
+        tsconfigRootDir: import.meta.dirname
+      }
     },
-  },
-);
+    linterOptions: {
+      noInlineConfig: false,
+      reportUnusedDisableDirectives: true
+    },
+    plugins: {
+      '@typescript-eslint': tsEsLintPlugin
+    },
+    rules: {
+      ...rules,
+      '@typescript-eslint/no-explicit-any': 'off',
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        {
+          args: 'all',
+          argsIgnorePattern: '^_',
+          caughtErrors: 'all',
+          caughtErrorsIgnorePattern: '^_',
+          destructuredArrayIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+          ignoreRestSiblings: true
+        }
+      ]
+    }
+  }
+];

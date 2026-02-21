@@ -1,11 +1,11 @@
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
-import { Logger } from 'nestjs-pino';
-
 import { IConfig } from '@/shared/config/types';
 import { MainModule } from '@/main.module';
 
-async function bootstrap() {
+import { Logger } from 'nestjs-pino';
+
+async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(MainModule);
 
   app.useLogger(app.get(Logger));
@@ -22,9 +22,7 @@ async function bootstrap() {
   await app.listen(appConfig.port);
 
   logger.log(`==========================================================`);
-  logger.log(
-    `Application is running on port ${appConfig.port}. Environment: ${appConfig.env}`,
-  );
+  logger.log(`Application is running on port ${appConfig.port}. Environment: ${appConfig.env}`);
   logger.log(`==========================================================`);
 }
 bootstrap();

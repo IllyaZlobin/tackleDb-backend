@@ -1,5 +1,5 @@
-import { registerAs } from '@nestjs/config';
 import Joi from 'joi';
+import { registerAs } from '@nestjs/config';
 
 export interface DatabaseConfig {
   host: string;
@@ -20,7 +20,7 @@ export const databaseConfigSchema = {
 
 export const database = registerAs(
   'database',
-  (): Record<string, any> => ({
+  (): Record<string, unknown> => ({
     host: process.env.DATABASE_HOST,
     port: process.env.DATABASE_PORT,
     username: process.env.DATABASE_USERNAME,

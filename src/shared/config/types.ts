@@ -5,7 +5,7 @@ import { DatabaseConfig } from '@/shared/config/database.config';
 import { RedisConfig } from '@/shared/config/redis.config';
 
 export interface IConfig {
-  app: ConfigType<(...args: any) => AppConfig>;
-  database: ConfigType<(...args: any) => DatabaseConfig>;
-  redis: ConfigType<(...args: any) => RedisConfig>;
+  app: ConfigType<(...args: unknown[]) => AppConfig>;
+  database: ConfigType<(...args: unknown[]) => DatabaseConfig>;
+  redis: ConfigType<(...args: unknown[]) => RedisConfig>;
 }

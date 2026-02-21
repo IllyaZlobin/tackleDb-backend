@@ -1,15 +1,12 @@
-import { registerAs } from '@nestjs/config';
 import Joi from 'joi';
+import { registerAs } from '@nestjs/config';
 
 export enum AppEnvironment {
   LOCAL = 'local',
-  PRODUCTION = 'production',
+  PRODUCTION = 'production'
 }
 
-export const APP_ENVIRONMENTS: AppEnvironment[] = [
-  AppEnvironment.LOCAL,
-  AppEnvironment.PRODUCTION,
-] as const;
+export const APP_ENVIRONMENTS: AppEnvironment[] = [AppEnvironment.LOCAL, AppEnvironment.PRODUCTION] as const;
 
 export interface AppConfig {
   port: number;
@@ -21,11 +18,11 @@ export const appConfigSchema = {
   APP_PORT: Joi.number().port().required(),
   APP_ENV: Joi.string()
     .valid(...APP_ENVIRONMENTS)
-    .required(),
+    .required()
 };
 
 export const app = registerAs('app', () => ({
   port: process.env.APP_PORT,
   env: process.env.APP_ENV,
-  globalPrefix: '/api',
+  globalPrefix: '/api'
 }));

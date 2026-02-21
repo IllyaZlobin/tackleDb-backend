@@ -8,7 +8,7 @@ export class HealthController {
   constructor(private readonly configService: ConfigService<IConfig, true>) {}
 
   @Get()
-  health() {
+  health(): Record<string, unknown> {
     const appConfig = this.configService.get('app', { infer: true });
 
     return {
@@ -18,13 +18,13 @@ export class HealthController {
       uptime: process.uptime(),
       memory: {
         used: Math.round(process.memoryUsage().heapUsed / 1024 / 1024),
-        total: Math.round(process.memoryUsage().heapTotal / 1024 / 1024),
+        total: Math.round(process.memoryUsage().heapTotal / 1024 / 1024)
       },
       node: {
         version: process.version,
         platform: process.platform,
-        arch: process.arch,
-      },
+        arch: process.arch
+      }
     };
   }
 }
